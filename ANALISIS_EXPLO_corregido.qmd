@@ -1,0 +1,457 @@
+---
+title: "BIOMONITOREO DE LOS NIVELES DE CADMIO EN LA ORINA DE LAS COMUNIDADES PESQUERAS DE LA CIÉNAGA DE MALLORQUÍN"
+author: "Emily Diaz Medina"
+date: "4-Nov-2026"
+lang: es
+
+format:
+  html:
+    toc: true
+    code-fold: false
+    self-contained: true
+    css: styles.css
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+bibliography: "C:/Users/User/Documents/PROYECTO_R_EMY/references.bib"
+---
+
+## Introducción
+
+La biomonitorización humana (HBM) permite evaluar la exposición de una población determinada, en un momento específico, a sustancias químicas mediante la medición de estas o de sus metabolitos en materiales biológicos como la sangre, la orina, la saliva, la placenta, el cabello, las uñas, los dientes y la leche materna, siendo los dos primeros las matrices más utilizadas en HBM [@al-saleh2020a].
+
+Los metales pesados representan una problemática ambiental y de salud pública debido a su persistencia en el ambiente, ya que no son degradables y pueden provenir tanto de fuentes naturales como antropogénicas. Su liberación al ambiente se ha incrementado como consecuencia del crecimiento de las actividades humanas, especialmente en los sectores industriales, tecnológicos, energéticos, urbanísticos y agropecuarios. La población humana puede estar expuesta a metales como el plomo, el cadmio y el mercurio a través de diversas fuentes, entre ellas el aire, los alimentos, el agua potable, el tabaco, los cosméticos, las amalgamas dentales y otros productos de uso doméstico [@al-saleh2020a].
+
+Bajo este contexto, la Ciénaga de Mallorquín, ubicada en el departamento del Atlántico, ha sido objeto de investigaciones relacionadas con la presencia de contaminantes de origen antropogénico. Fuentes-Gandara et al. (2021) evaluaron la contaminación por metales pesados en los sedimentos superficiales de la Ciénaga de Mallorquín e identificaron cadmio, plomo, cobre, zinc y mercurio en siete estaciones de muestreo. El cadmio presentó una concentración promedio de 0,43 ± 0,13 µg/g, con el valor más elevado en la estación ubicada frente al sector Las Flores (0,67 µg/g), por encima del valor de referencia utilizado en su investigación (0,055 ± 0,014 µg/g) [@fuentes-gandara2021].
+
+Por ende, la determinación de cadmio en muestras de orina constituye una aproximación al biomonitoreo de la exposición humana a este metal. Este informe utiliza los resultados del trabajo de grado de Garizábalo Flórez (2025), titulado *Biomonitoreo de los niveles de cadmio en la orina de las comunidades pesqueras de la Ciénaga de Mallorquín*, con el propósito de describir sus hallazgos.
+
+**Pregunta problema:** ¿Hay evidencia de exposición interna al cadmio en la población pesquera de la Ciénaga de Mallorquín determinada a partir de la concentración de este metal en sus muestras de orina por encima del límite de referencia establecido?
+
+**Hipótesis nula (H₀):** Las concentraciones de cadmio determinadas en las muestras de orina no presentan evidencia de que la tendencia central supere el valor de referencia establecido.
+
+**Hipótesis alternativa (H₁):** Las concentraciones de cadmio determinadas en las muestras de orina presentan evidencia de que la tendencia central supera el valor de referencia establecido.
+
+Garizábalo Flórez, J. de J. (2025). *Biomonitoreo de los niveles de cadmio en la orina de las comunidades pesqueras de la Ciénaga de Mallorquín* \[Trabajo de grado no publicado\]. Universidad del Atlántico.
+
+## Metodología
+
+### Origen de los datos
+
+Los datos provienen del trabajo de grado no publicado *Biomonitoreo de los niveles de cadmio en la orina de las comunidades pesqueras de la Ciénaga de Mallorquín*, realizado en 2025 en la Universidad del Atlántico. El archivo de laboratorio contiene **61 registros de concentraciones urinarias de cadmio**. Para este análisis se utilizó la columna `RESULTADO`, reportada originalmente en mg/L.
+
+De acuerdo con la retroalimentación docente, se debe distinguir el número de resultados de laboratorio del número de registros que pudieron emparejarse con la encuesta. De los 61 resultados de laboratorio, **26 pudieron vincularse con la encuesta**; los 35 restantes no cuentan con un emparejamiento disponible en la base utilizada. El archivo revisado no documenta la causa individual de esos 35 casos, por lo que no se atribuye su ausencia a una razón específica. El análisis de concentraciones presentado aquí utiliza los 61 resultados de laboratorio; cualquier análisis conjunto con variables de encuesta debe limitarse a los 26 registros emparejados.
+
+### Análisis realizado
+
+Los resultados se convirtieron de mg/L a µg/L. Se calcularon la media, mediana, desviación estándar, valores mínimo y máximo y percentil 95. La distribución se examinó mediante un histograma y un diagrama de caja.
+
+El laboratorio reportó un límite de detección del método (LDM) de 0,00012 mg/L (0,12 µg/L), un límite de cuantificación del método (LCM) de 0,005 mg/L (5 µg/L) y un valor de referencia consignado en el informe de 0,002 mg/L (2 µg/L). Estos valores se mantienen diferenciados del valor de 1 µg/L empleado para el contraste estadístico, tomado como referencia HBM-I para cadmio urinario en adultos según el documento de trabajo. El valor de 2 µg/L se usa únicamente para describir la clasificación respecto al valor consignado por el laboratorio; no se interpreta aquí como equivalente al HBM-I.
+
+Para el análisis inferencial se evaluó la normalidad mediante Shapiro-Wilk. Si los datos no mostraron evidencia de desviación significativa de la normalidad, se aplicó una prueba t de una muestra; si la normalidad no se cumplió, se utilizó la prueba de rangos con signo de Wilcoxon como alternativa exploratoria. La prueba t contrasta la media, mientras que Wilcoxon evalúa la posición de la distribución respecto al valor de referencia. Por ello, la interpretación depende de la prueba aplicada.
+
+```{r}
+#| label: cargar-librerias
+
+# Establecer directorio del proyecto
+setwd("C:/Users/User/Documents/PROYECTO_R_EMY")
+
+# Cargar paquetes
+library(readxl)
+library(dplyr)
+library(ggplot2)
+library(knitr)
+```
+
+```{r}
+#| label: importar-datos
+
+datos <- readxl::read_xlsx(
+  "C:/Users/User/Documents/PROYECTO_R_EMY/datos_cadmio.xlsx"
+)
+
+# Convertir nombres de columnas a minúsculas
+names(datos) <- tolower(names(datos))
+
+# Convertir concentraciones de mg/L a µg/L
+datos <- datos |>
+  dplyr::mutate(
+    cd_ug_l = resultado * 1000
+  )
+```
+
+## Resultados
+
+### Estadística descriptiva
+
+```{r}
+#| label: tabla-estadisticas
+
+tabla1 <- datos |>
+  summarise(
+    `Número de muestras (N)` = sum(!is.na(cd_ug_l)),
+    `Media (µg/L)` = mean(cd_ug_l, na.rm = TRUE),
+    `Mediana (µg/L)` = median(cd_ug_l, na.rm = TRUE),
+    `Desviación estándar (µg/L)` = sd(cd_ug_l, na.rm = TRUE),
+    `Mínimo (µg/L)` = min(cd_ug_l, na.rm = TRUE),
+    `Máximo (µg/L)` = max(cd_ug_l, na.rm = TRUE),
+    `Percentil 95 (µg/L)` = quantile(cd_ug_l, 0.95, na.rm = TRUE)
+  )
+
+knitr::kable(
+  tabla1,
+  digits = 2,
+  caption = "Tabla 1. Estadísticas descriptivas de las concentraciones de cadmio en orina."
+)
+```
+
+### Descripción de los patrones observados
+
+En la Tabla 1 se observa que las concentraciones de cadmio en orina presentan una media de 0,71 µg/L y una mediana de 0,47 µg/L. La media superior a la mediana sugiere una distribución asimétrica hacia la derecha, en la que algunos valores elevados incrementan el promedio.
+
+El histograma y el diagrama de caja permiten observar esta variabilidad. Aunque gran parte de los resultados se concentra en valores bajos, se identifican observaciones más altas, hasta un máximo de 4,72 µg/L. Por tanto, el promedio general no representa por sí solo el comportamiento de todas las muestras y debe interpretarse junto con la mediana y los valores extremos.
+
+### Análisis exploratorio
+
+```{r}
+#| label: figura-histograma-cd
+#| fig-cap: "Figura 1. Distribución de las concentraciones de cadmio en orina."
+#| fig-width: 9
+#| fig-height: 6
+#| fig-dpi: 300
+
+ggplot(datos, aes(x = cd_ug_l)) +
+  geom_histogram(
+    bins = 10,
+    fill = "pink",
+    color = "white",
+    linewidth = 0.8,
+    alpha = 0.95
+  ) +
+  labs(
+    title = "Distribución de las concentraciones de cadmio",
+    x = "Concentración de Cd (µg/L)",
+    y = "Frecuencia"
+  ) +
+  scale_x_continuous(
+    breaks = scales::pretty_breaks(n = 7),
+    expand = expansion(mult = c(0.01, 0.04))
+  ) +
+  scale_y_continuous(
+    breaks = scales::pretty_breaks(n = 6),
+    expand = expansion(mult = c(0, 0.08))
+  ) +
+  theme_classic(base_family = "Times New Roman") +
+  theme(
+    plot.title = element_text(
+      face = "bold", size = 19, hjust = 0.5,
+      color = "black", margin = margin(b = 18)
+    ),
+    axis.title = element_text(
+      face = "bold", size = 16, color = "black"
+    ),
+    axis.text = element_text(
+      family = "Times New Roman", size = 13, color = "black"
+    ),
+    axis.line = element_line(color = "black", linewidth = 0.9),
+    axis.ticks = element_line(color = "black", linewidth = 0.8),
+    axis.ticks.length = grid::unit(0.18, "cm"),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    plot.margin = margin(t = 20, r = 22, b = 18, l = 22)
+  )
+```
+
+```{r}
+#| label: figura-boxplot-cd
+#| fig-cap: "Figura 2. Diagrama de caja de las concentraciones de cadmio en orina."
+#| fig-width: 8
+#| fig-height: 7
+#| fig-dpi: 300
+
+ggplot(datos, aes(y = cd_ug_l)) +
+  geom_boxplot(
+    fill = "#DCC6E0",
+    color = "purple",
+    width = 0.40,
+    linewidth = 0.9,
+    outlier.shape = 21,
+    outlier.size = 3.2,
+    outlier.fill = "pink",
+    outlier.color = "#F28",
+    outlier.stroke = 0.8
+  ) +
+  labs(
+    title = "Distribución de las concentraciones de cadmio",
+    y = "Concentración de Cd en orina (µg/L)",
+    x = NULL
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 5, by = 0.5),
+    limits = c(0, 5),
+    expand = expansion(mult = c(0.01, 0.04))
+  ) +
+  theme_classic(base_family = "Times New Roman") +
+  theme(
+    plot.title = element_text(
+      size = 17, face = "bold", hjust = 0.5,
+      color = "black", margin = margin(b = 20)
+    ),
+    axis.title.y = element_text(
+      size = 15, face = "bold", color = "black",
+      margin = margin(r = 15)
+    ),
+    axis.text.y = element_text(size = 12, color = "black"),
+    axis.line = element_line(color = "black", linewidth = 0.9),
+    axis.ticks = element_line(color = "black", linewidth = 0.7),
+    axis.ticks.length = grid::unit(0.15, "cm"),
+    panel.grid.major.y = element_line(
+      color = "grey85", linewidth = 0.45
+    ),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.margin = margin(t = 20, r = 25, b = 20, l = 20)
+  )
+```
+
+### Clasificación según límites analíticos y valor reportado por el laboratorio
+
+Los límites analíticos se expresan en µg/L para mantener la coherencia con la variable transformada. Los resultados inferiores al LDM se identifican como tales; los valores entre el LDM y el LCM se consideran dentro del intervalo analítico reportado, y los iguales o superiores al LCM se presentan en una categoría independiente. Los resultados inferiores al LDM se conservan como fueron reportados en el archivo y se identifican expresamente; no se sustituyen por cero.
+
+```{r}
+#| label: tabla-clasificacion-cd
+
+ldm_ug_l <- 0.12
+lcm_ug_l <- 5
+valor_laboratorio_ug_l <- 2
+
+datos <- datos |>
+  mutate(
+    limites_analiticos = case_when(
+      is.na(cd_ug_l) ~ NA_character_,
+      cd_ug_l < ldm_ug_l ~ "Inferior al LDM",
+      cd_ug_l < lcm_ug_l ~ "Entre LDM y LCM",
+      cd_ug_l >= lcm_ug_l ~ "Igual o superior al LCM"
+    ),
+    clasificacion_laboratorio = case_when(
+      is.na(cd_ug_l) ~ NA_character_,
+      cd_ug_l < valor_laboratorio_ug_l ~ "Inferior a 2 µg/L",
+      cd_ug_l >= valor_laboratorio_ug_l ~ "Igual o superior a 2 µg/L"
+    )
+  )
+
+limites <- datos |>
+  filter(!is.na(limites_analiticos)) |>
+  count(categoria = limites_analiticos) |>
+  mutate(
+    porcentaje = round(n / sum(n) * 100, 2),
+    analisis = "Límites analíticos"
+  )
+
+referencia <- datos |>
+  filter(!is.na(clasificacion_laboratorio)) |>
+  count(categoria = clasificacion_laboratorio) |>
+  mutate(
+    porcentaje = round(n / sum(n) * 100, 2),
+    analisis = "Valor reportado por laboratorio"
+  )
+
+clasificacion <- bind_rows(limites, referencia) |>
+  select(analisis, categoria, n, porcentaje)
+
+knitr::kable(
+  clasificacion,
+  digits = 2,
+  col.names = c("Tipo de análisis", "Categoría", "n", "Porcentaje (%)"),
+  caption = paste(
+    "Tabla 2. Distribución de las concentraciones de cadmio",
+    "según los límites analíticos y el valor reportado por el laboratorio."
+  )
+)
+```
+
+```{r}
+#| label: figura-clasificacion-cd
+#| fig-cap: "Figura 3. Distribución porcentual de las concentraciones de cadmio según los límites analíticos y el valor reportado por el laboratorio."
+#| fig-width: 10
+#| fig-height: 7
+#| fig-dpi: 300
+
+ggplot(
+  clasificacion,
+  aes(x = categoria, y = porcentaje, fill = analisis)
+) +
+  geom_col(
+    width = 0.68,
+    color = "black",
+    linewidth = 0.35,
+    position = position_dodge(width = 0.78)
+  ) +
+  geom_text(
+    aes(label = paste0(
+      format(round(porcentaje, 2), nsmall = 2, decimal.mark = ","),
+      "%"
+    )),
+    position = position_dodge(width = 0.78),
+    vjust = -0.55,
+    size = 5,
+    family = "Times New Roman",
+    fontface = "bold",
+    color = "black"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Límites analíticos" = "pink",
+      "Valor reportado por laboratorio" = "#DCC6E0"
+    )
+  ) +
+  scale_y_continuous(
+    name = "Porcentaje de muestras (%)",
+    breaks = seq(0, 100, by = 20),
+    limits = c(0, 110),
+    labels = scales::label_number(suffix = "%", decimal.mark = ","),
+    expand = expansion(mult = c(0, 0))
+  ) +
+  scale_x_discrete(
+    name = "Categoría de clasificación",
+    labels = c(
+      "Inferior al LDM" = "Inferior al\nLDM",
+      "Entre LDM y LCM" = "Entre LDM\ny LCM",
+      "Igual o superior al LCM" = "Igual o superior\nal LCM",
+      "Inferior a 2 µg/L" = "Inferior a\n2 µg/L",
+      "Igual o superior a 2 µg/L" = "Igual o superior\na 2 µg/L"
+    )
+  ) +
+  labs(
+    title = "Clasificación porcentual de las concentraciones de cadmio",
+    fill = "Tipo de análisis"
+  ) +
+  theme_classic(base_family = "Times New Roman") +
+  theme(
+    plot.title = element_text(
+      size = 17, face = "bold", hjust = 0.5,
+      margin = margin(b = 22), color = "black"
+    ),
+    axis.title = element_text(
+      size = 15, face = "bold", color = "black"
+    ),
+    axis.text.x = element_text(
+      size = 12, face = "bold", color = "black", lineheight = 1.05
+    ),
+    axis.text.y = element_text(size = 12, color = "black"),
+    axis.line = element_line(color = "black", linewidth = 0.9),
+    axis.ticks = element_line(color = "black", linewidth = 0.7),
+    axis.ticks.length = grid::unit(0.15, "cm"),
+    legend.position = "top",
+    legend.justification = "center",
+    legend.title = element_text(size = 13, face = "bold"),
+    legend.text = element_text(size = 12),
+    legend.key.size = grid::unit(0.55, "cm"),
+    panel.grid.major.y = element_line(
+      color = "grey85", linewidth = 0.45
+    ),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(t = 18, r = 25, b = 18, l = 18)
+  )
+```
+
+### Prueba de normalidad y contraste exploratorio
+
+El contraste se realiza frente a 1 µg/L. Primero se evalúa la normalidad mediante Shapiro-Wilk. Si el supuesto no se cumple, se emplea Wilcoxon como alternativa no paramétrica. La prueba de Wilcoxon no contrasta la media, por lo que sus resultados deben interpretarse como una evaluación exploratoria de la posición de la distribución respecto al valor de referencia.
+
+```{r}
+#| label: prueba-normalidad-cd
+
+cd_orina <- datos |>
+  pull(cd_ug_l) |>
+  na.omit()
+
+valor_referencia <- 1
+
+prueba_normalidad <- shapiro.test(cd_orina)
+
+cat("Prueba de normalidad de Shapiro-Wilk\n")
+cat("W =", round(prueba_normalidad$statistic, 4), "\n")
+cat("Valor p =", signif(prueba_normalidad$p.value, 4), "\n")
+
+if (prueba_normalidad$p.value < 0.05) {
+  cat("La distribución presenta evidencia de desviación de la normalidad.\n")
+} else {
+  cat("No se encontró evidencia estadística suficiente para rechazar la normalidad.\n")
+}
+```
+
+```{r}
+#| label: contraste-cd
+
+if (prueba_normalidad$p.value >= 0.05) {
+
+  prueba_final <- t.test(
+    cd_orina,
+    mu = valor_referencia,
+    alternative = "greater",
+    conf.level = 0.95
+  )
+
+  nombre_prueba <- "Prueba t de una muestra"
+  estadistico <- unname(prueba_final$statistic)
+  valor_p <- prueba_final$p.value
+
+  cat("Prueba aplicada:", nombre_prueba, "\n")
+  cat("Hipótesis alternativa: la media supera 1 µg/L.\n")
+  cat("Media:", round(mean(cd_orina), 3), "µg/L\n")
+  cat("Estadístico t:", round(estadistico, 4), "\n")
+  cat("Grados de libertad:", unname(prueba_final$parameter), "\n")
+  cat("Valor p:", signif(valor_p, 4), "\n")
+
+} else {
+
+  prueba_final <- wilcox.test(
+    cd_orina,
+    mu = valor_referencia,
+    alternative = "greater",
+    exact = FALSE,
+    conf.int = TRUE
+  )
+
+  nombre_prueba <- "Prueba de rangos con signo de Wilcoxon"
+  estadistico <- unname(prueba_final$statistic)
+  valor_p <- prueba_final$p.value
+
+  cat("Prueba aplicada:", nombre_prueba, "\n")
+  cat("Hipótesis alternativa: la distribución presenta una posición superior a 1 µg/L.\n")
+  cat("Mediana:", round(median(cd_orina), 3), "µg/L\n")
+  cat("Estadístico V:", round(estadistico, 4), "\n")
+  cat("Valor p:", signif(valor_p, 4), "\n")
+}
+
+cat("\nNúmero de muestras:", length(cd_orina), "\n")
+cat("Valor de referencia:", valor_referencia, "µg/L\n")
+
+if (valor_p < 0.05) {
+  cat("Se rechaza la hipótesis nula al nivel de significancia de 0,05.\n")
+} else {
+  cat("No se rechaza la hipótesis nula al nivel de significancia de 0,05.\n")
+  cat("No hay evidencia estadística suficiente para afirmar que la tendencia central supera el valor de referencia.\n")
+}
+```
+
+## Discusión
+
+Los resultados muestran que las concentraciones de cadmio en orina presentan una tendencia central inferior al valor de referencia de 1 µg/L. Sin embargo, la diferencia entre la media y la mediana, junto con la presencia de valores extremos, evidencia una distribución asimétrica y variabilidad entre los participantes.
+
+Estos hallazgos adquieren relevancia al considerar lo reportado por Fuentes-Gandara et al. (2021), quienes identificaron cadmio en los sedimentos de la Ciénaga de Mallorquín en concentraciones superiores a los valores de referencia empleados en su investigación. Esto resalta la importancia de estudiar la exposición humana en las comunidades cercanas; no obstante, la presencia del metal en sedimentos no permite establecer directamente el origen de las concentraciones urinarias observadas.
+
+La interpretación del contraste estadístico debe considerar el resultado de la prueba de normalidad y el método inferencial seleccionado. Además, el comportamiento promedio no representa necesariamente las condiciones particulares de todos los participantes, por lo que los valores individuales elevados también deben tenerse en cuenta.
+
+## Conclusión
+
+Las concentraciones de cadmio en orina presentaron una tendencia central inferior al valor de referencia de 1 µg/L. No obstante, se identificaron diferencias entre los participantes y algunos resultados individuales elevados. Por ello, es importante continuar el biomonitoreo de estas comunidades y complementar los resultados con información alimentaria y ocupacional para explorar posibles factores asociados a la exposición.
+
+## Referencias
+
+Garizábalo Flórez, J. de J. (2025). *Biomonitoreo de los niveles de cadmio en la orina de las comunidades pesqueras de la Ciénaga de Mallorquín* \[Trabajo de grado no publicado\]. Universidad del Atlántico.
